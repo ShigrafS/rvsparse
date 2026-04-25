@@ -6,7 +6,7 @@
 // =========================================================
 // FUNCTION PROTOTYPE
 // =========================================================
-void sparse__multiply(
+void sparse_multiply(
     int rows,
     int cols,
     const double* A,
@@ -19,15 +19,38 @@ void sparse__multiply(
 );
 
 // =========================================================
-// TODO: USER IMPLEMENTATION
+// USER IMPLEMENTATION
 // =========================================================
 void sparse_multiply(
     int rows, int cols, const double* A, const double* x,
     int* out_nnz, double* values, int* col_indices, int* row_ptrs,
     double* y
 ) {
-    // TODO
+    int k = 0;
+
+    for (int r = 0; r < rows; r++) {
+        row_ptrs[r] = k;
+        double s = 0.0;
+
+        const double* ptr = &A[r * cols];
+        for (int c = 0; c < cols; c++) {
+            double v = ptr[c];
+
+            if (v != 0.0) {
+                values[k] = v;
+                col_indices[k] = c;
+                s += v * x[c];
+                k++;
+            }
+        }
+        y[r] = s;
+    }
+
+    row_ptrs[rows] = k;
+    *out_nnz = k;
 }
+
+
 
 // =========================================================
 // TEST HARNESS
